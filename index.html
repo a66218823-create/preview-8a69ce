@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>Preview</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b2a2e;color:#cfe9e4;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-align:center;padding:24px}p{max-width:30em;line-height:1.7}</style>
+</head><body><p id="m">여는 중입니다…</p>
+<script>
+(function(){
+  var m = document.getElementById("m"), S = "preview_key";
+  function b64(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); var b = atob(s), a = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  var h = location.hash.match(/^#k=([A-Za-z0-9_-]{40,})(?:&(.*))?$/), k = null, anchor = "";
+  try{ if(h){ localStorage.setItem(S, h[1]); anchor = h[2] ? "#" + h[2] : ""; history.replaceState(null, "", location.pathname + location.search + anchor); } k = localStorage.getItem(S); }catch(e){ k = h && h[1]; }
+  function no(){ m.textContent = "이 페이지는 제안서에 있는 링크로만 열 수 있습니다. 제안서의 링크를 다시 눌러 주세요."; }
+  if(!k || !window.crypto || !crypto.subtle) return no();
+  var name = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
+  fetch("p/" + name + ".bin", {cache: "no-store"}).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){
+    return crypto.subtle.importKey("raw", b64(k), {name: "AES-CBC"}, false, ["decrypt"]).then(function(key){
+      return crypto.subtle.decrypt({name: "AES-CBC", iv: new Uint8Array(buf, 0, 16)}, key, new Uint8Array(buf, 16)); });
+  }).then(function(plain){
+    var html = new TextDecoder().decode(plain); if(html.indexOf("<!--OK1-->") !== 0) throw 0;
+    document.open(); document.write(html.slice(10)); document.close();
+    if(location.hash.length > 1) setTimeout(function(){ var el = document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView(); }, 300);
+  }).catch(function(){ try{ localStorage.removeItem(S); }catch(e){} no(); });
+})();
+</script></body></html>
